@@ -1,6 +1,15 @@
 generate_object = function(decs, rules, type, TopNodes, FiltrParam,
                            NodeColorType, EdgeColor, EdgeWidth,
-                           NewDataNodes, NewDataEdges, NodeSize, Z = "NodeConnection"){
+                           NewDataNodes, NewDataEdges, NodeSize, Z){
+  
+  # 3D: stop if Z is not one of the supported values
+  validZ <- c("NodeConnection", "meanDecisionCoverage", "meanAcc", "meanSupp")
+  if (length(Z) != 1 || !Z %in% validZ) {
+    stop("Unknown Z value: '", paste(Z, collapse = ", "),
+         "'. Must be one of: ", paste(validZ, collapse = ", "))
+  }
+  
+
   AllNets = NULL
   Net = NULL
   for (i in decs){
@@ -8,33 +17,14 @@ generate_object = function(decs, rules, type, TopNodes, FiltrParam,
     RulesDec = rules[which(rules$decision == i), ]
     RulesSetSize = dim(RulesDec)[1]
     if (RulesSetSize != 0){
-      # 3D
-      #Z <- match.arg(Z, c("NodeConnection", "meanDecisionCoverage", "meanAcc", "meanSupp"))
-      if(Z == "NodeConnection"){
-        Net = generateNet(i, RulesDec, type, RulesSetSize, TopNodes, FiltrParam,
-                        NodeColorType = NodeColorType, EdgeColor, EdgeWidth,
-                        NewDataNodes, NewDataEdges, NodeSize, Z = "NodeConnection")}
-      
-      if (Z == "meanDecisionCoverage")  {
-        Net = generateNet(i, RulesDec, type, RulesSetSize, TopNodes, FiltrParam,
-                        NodeColorType = NodeColorType, EdgeColor, EdgeWidth,
-                        NewDataNodes, NewDataEdges, NodeSize, Z = "meanDecisionCoverage")
-      }
-
-      if (Z == "meanAcc")  {
-        Net = generateNet(i, RulesDec, type, RulesSetSize, TopNodes, FiltrParam,
-                        NodeColorType = NodeColorType, EdgeColor, EdgeWidth,
-                        NewDataNodes, NewDataEdges, NodeSize, Z = "meanAcc")
-      }
-
-      if (Z == "meanSupp")  {
-        Net = generateNet(i, RulesDec, type, RulesSetSize, TopNodes, FiltrParam,
-                        NodeColorType = NodeColorType, EdgeColor, EdgeWidth,
-                        NewDataNodes, NewDataEdges, NodeSize, Z = "meanSupp")
-      }                
-    } else {
+      Net = generateNet(i, RulesDec, type, RulesSetSize, TopNodes, FiltrParam,
+                      NodeColorType = NodeColorType, EdgeColor, EdgeWidth,
+                      NewDataNodes, NewDataEdges, NodeSize, Z = Z)
+    } 
+    else {
       # --- Elsa: changed NodeRulesSetPerNode -> RulesSetPerNode ---
       Net = list(nodes = NULL, edges = NULL, RulesSetPerNode = NULL)
+
     }
     AllNets[[i]] = Net
   }

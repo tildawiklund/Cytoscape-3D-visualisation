@@ -1,7 +1,7 @@
 # 3D: add option to decide Z axis metrics, put nodeconnection as default
 generateNet=function(decs, rules, type, RulesSetSite, TopNodes,FiltrParam,
                      NodeColorType, EdgeColor, EdgeWidth, NewDataNodes, 
-                     NewDataEdges, NodeSize, Z = "NodeConnection"){
+                     NewDataEdges, NodeSize, Z){
   if(type == 'RDF'){
     vec = as.character(as.matrix(rules["features"]))
     lst1 = sapply(vec, function(x) strsplit(x, ",", fixed = TRUE))
@@ -197,13 +197,14 @@ generateNet=function(decs, rules, type, RulesSetSite, TopNodes,FiltrParam,
 
   if(Z == "NodeConnection"){
         NodeInfoDF$Z_AXIS <- scales::rescale(NodeInfoDF$NodeConnection, to = c(0, 300))
+        #NodeInfoDF$Z_AXIS <- as.numeric(NodeInfoDF$NodeConnection)
   }
 
-  if (Z == "meanDecisionCoverage"){
+  else if (Z == "meanDecisionCoverage"){
     NodeInfoDF$Z_AXIS <- scales::rescale(NodeInfoDF$meanDecisionCoverage, to = c(0, 300))
   }
 
-  if (Z == "meanAcc"){
+  else if (Z == "meanAcc"){
     NodeInfoDF$Z_AXIS <- scales::rescale(NodeInfoDF$meanAcc, to = c(0, 300))
   }
   # meanSupp
@@ -211,9 +212,7 @@ generateNet=function(decs, rules, type, RulesSetSite, TopNodes,FiltrParam,
     NodeInfoDF$Z_AXIS <- scales::rescale(NodeInfoDF$meanSupp, to = c(0, 300))
   }
 
-  # Create x and y axis based on meanAcc and meanSupp
-  NodeInfoDF$X_AXIS_norm_meanAcc <- scales::rescale(NodeInfoDF$meanAcc, to = c(0, 300))
-  NodeInfoDF$Y_AXIS_norm_meanSupp <- scales::rescale(NodeInfoDF$meanSupp, to = c(0, 300))
+
   # ---------------------------------------------------------------------------
 
 

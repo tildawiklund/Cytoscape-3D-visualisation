@@ -96,8 +96,10 @@
 #' @param Z chooses which metric to decide the values of the Z axis. Available metrics to choose from: "NodeConnection", "meanDecisionCoverage", "meanAcc", "meanSupp".
 #' Default is NodeConnection.
 #' 
-#' @param layout specifies the layout in the xy plane. Available layouts are "force-directed" and "circular".
+#' @param format specifies the layout in the xy plane. Available layouts are "force-directed" and "circular".
 #' Default is "force-directed" and looks like the 2D networks.
+#' 
+#' @param axis Boolean that tells whether or not to show the z axis. Default is FALSE.
 #'
 #'@references
 #' See the \href{https://komorowskilab.github.io/VisuNet/}{documentation} for more details and examples.
@@ -161,7 +163,8 @@ visunetcyto3D = function(ruleSet, title="VisuNet_Networks", type ="RDF",
                        addGO = FALSE, GO_ontology = "MF", NodeSize = "sum",
                        NodeSizeScale=c(15,50), NodeBorderScale=c(1,12),
                        EdgeWidthScale=c(1,6),
-                       minAcc=-1, minSupp=-1, minDecisionCoverage=-1, style=TRUE, TopNodes=0, Z = "NodeConnection", layout = "force-directed"){
+                       minAcc=-1, minSupp=-1, minDecisionCoverage=-1, style=TRUE, TopNodes=0, 
+                       Z = "NodeConnection", format = "force-directed", axis = TRUE){
   rules <- ruleSet
   rules <-  data_input(rules, type)
   rules_10per_param <-  filtration_rules_10per(rules)
@@ -237,35 +240,36 @@ visunetcyto3D = function(ruleSet, title="VisuNet_Networks", type ="RDF",
   updateStyleMapping(style_name,
     mapVisualProperty("NODE_Z_LOCATION", "Z_AXIS", "p"))
 
-  # X_AXIS_norm_meanAcc -> node X position (only visible with the Cy3D renderer)
-  #updateStyleMapping(style_name,
-  #  mapVisualProperty("NODE_X_LOCATION", "X_AXIS_norm_meanAcc", "p"))
-
-  # Y_AXIS_norm_meanSupp -> node Y position (only visible with the Cy3D renderer)
-  #updateStyleMapping(style_name,
-   # mapVisualProperty("NODE_Y_LOCATION", "Y_AXIS_norm_meanSupp", "p"))
   # ------------------------------------------------------------
 
-  message("Applying layout...")
-  message("")
+  #message("Applying layout...")
+  #message("")
   
   # 3D choosing layout on xy plane
-  if(layout == "force-directed"){
+  if(format == "force-directed"){
     layoutNetwork("force-directed", network)
+    message("Applying layout: force-directed...")
+    message("")
   }
-  if (layout == "circular"){
+  else if (format == "circular"){
     layoutNetwork("circular", network)
+    message("Applying layout: circular...")
+    message("")
   }
-  else{ message("Error: Choose either force-directed or circular layout.")}
+  else{
+    layoutNetwork("force-directed", network)
+    message("Applying layout: force-directed...")
+    message("")
+  }
 
   
-  # --- 3D: Add axes ---
-  message("Adding axes...")
-  message("")
-  
-  # add axis to "all network" layout
-  addAxes(net_suid)    
-  # ---------------------
+  # --- 3D: Add axis ---
+  if(axis == TRUE){
+    message("Adding axis...")
+    message("")
+    # add axis to "all network" layout if specified
+    addAxis(net_suid)}
+ 
 
   #filters -- New --
   #filter_slides(network = net_suid)
@@ -280,8 +284,9 @@ visunetcyto3D = function(ruleSet, title="VisuNet_Networks", type ="RDF",
       #                  subnetwork.name=net_name, network=net_suid)
       setCurrentNetwork(network = sub_suid)
       
-      # 3D: add axes to each network
-      addAxes(sub_suid)
+      if(axis == TRUE){
+      # 3D: add axis to each network
+      addAxis(sub_suid)}
 
       
 
