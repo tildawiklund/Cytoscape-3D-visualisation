@@ -45,6 +45,11 @@ restructureNetworkDF <- function(network, NodeSizeScale, NodeBorderScale, EdgeWi
     network$nodes$title = gsub("<br/>", "\n", network$nodes$title)
   }
 
+  # Added code to help visualize table for a node when hovering over in 3D
+  # Make node information available to the Cy3D popup renderer.
+  # This includes GO annotations when addGO = TRUE.
+  network$nodes$popup <- network$nodes$title
+
 # 3D: to only show relevant info in cytoscape
   if (is3D){
   node_columns_to_keep <- c("id", "Rules", "name", "group", "color.background", "value",
