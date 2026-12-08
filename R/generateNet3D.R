@@ -199,9 +199,6 @@ generateNet3D=function(decs, rules, type, RulesSetSite, TopNodes,FiltrParam,
         # Min max scaled
         #NodeInfoDF$Z_AXIS <- scales::rescale(NodeInfoDF$NodeConnection, to = c(0, 300))
         
-        
-        
-    
         x <- NodeInfoDF$NodeConnection
 
         # Fully even spread (distance = ordering only)
@@ -215,15 +212,50 @@ generateNet3D=function(decs, rules, type, RulesSetSite, TopNodes,FiltrParam,
   }
 
   else if (Z == "meanDecisionCoverage"){
-    NodeInfoDF$Z_AXIS <- scales::rescale(NodeInfoDF$meanDecisionCoverage, to = c(0, 300))
+    # min max scaled
+    #NodeInfoDF$Z_AXIS <- scales::rescale(NodeInfoDF$meanDecisionCoverage, to = c(0, 300))
+
+    x <- NodeInfoDF$meanDecisionCoverage
+
+    # Fully even spread (distance = ordering only)
+    z_rank <- scales::rescale(rank(x, ties.method = "average"), to = c(0, 300))
+
+    # Blend: w = 0 is linear on real values, w = 1 is pure rank
+    w <- 0.7
+    z_lin  <- scales::rescale(x, to = c(0, 1))
+    z_rank01 <- scales::rescale(rank(x, ties.method = "average"), to = c(0, 1))
+    NodeInfoDF$Z_AXIS <- 300 * ((1 - w) * z_lin + w * z_rank01)
   }
 
   else if (Z == "meanAcc"){
-    NodeInfoDF$Z_AXIS <- scales::rescale(NodeInfoDF$meanAcc, to = c(0, 300))
+    #NodeInfoDF$Z_AXIS <- scales::rescale(NodeInfoDF$meanAcc, to = c(0, 300))
+    
+    x <- NodeInfoDF$meanAcc
+
+    # Fully even spread (distance = ordering only)
+    z_rank <- scales::rescale(rank(x, ties.method = "average"), to = c(0, 300))
+
+    # Blend: w = 0 is linear on real values, w = 1 is pure rank
+    w <- 0.7
+    z_lin  <- scales::rescale(x, to = c(0, 1))
+    z_rank01 <- scales::rescale(rank(x, ties.method = "average"), to = c(0, 1))
+    NodeInfoDF$Z_AXIS <- 300 * ((1 - w) * z_lin + w * z_rank01)
+    
   }
   # meanSupp
   else {
-    NodeInfoDF$Z_AXIS <- scales::rescale(NodeInfoDF$meanSupp, to = c(0, 300))
+    #NodeInfoDF$Z_AXIS <- scales::rescale(NodeInfoDF$meanSupp, to = c(0, 300))
+    
+    x <- NodeInfoDF$meanSupp
+
+    # Fully even spread (distance = ordering only)
+    z_rank <- scales::rescale(rank(x, ties.method = "average"), to = c(0, 300))
+
+    # Blend: w = 0 is linear on real values, w = 1 is pure rank
+    w <- 0.7
+    z_lin  <- scales::rescale(x, to = c(0, 1))
+    z_rank01 <- scales::rescale(rank(x, ties.method = "average"), to = c(0, 1))
+    NodeInfoDF$Z_AXIS <- 300 * ((1 - w) * z_lin + w * z_rank01)
   }
 
 
