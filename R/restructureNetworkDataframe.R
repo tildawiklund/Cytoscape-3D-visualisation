@@ -45,22 +45,25 @@ restructureNetworkDF <- function(network, NodeSizeScale, NodeBorderScale, EdgeWi
     network$nodes$title = gsub("<br/>", "\n", network$nodes$title)
   }
 
-  # Added code to help visualize table for a node when hovering over in 3D
-  # Make node information available to the Cy3D popup renderer.
-  # This includes GO annotations when addGO = TRUE.
-  network$nodes$popup <- network$nodes$title
 
 # 3D: to only show relevant info in cytoscape
-  if (is3D){
+  if (is3D && addGO){
+  node_columns_to_keep <- c("id", "Rules", "name", "group", "color.background", "value",
+                            "color.border", "borderWidth", "meanAcc",
+                            # ---------- 3D: keeps the columns needed for 3D visualisation ------- 
+                            "meanSupp", "meanDecisionCoverage", "title", "Z_AXIS", "GO_function",
+                             "popup")
+                            }
+  
+  else if (is3D){
   node_columns_to_keep <- c("id", "Rules", "name", "group", "color.background", "value",
                             "color.border", "borderWidth", "meanAcc",
                             # ---------- 3D: keeps the columns needed for 3D visualisation ------- 
                             "meanSupp", "meanDecisionCoverage", "title", "Z_AXIS",
                              "popup")
-                            }
-  
-  else
-  {node_columns_to_keep <- c("id", "Rules", "name", "group", "color.background", "value",
+                            }  
+  else{
+  node_columns_to_keep <- c("id", "Rules", "name", "group", "color.background", "value",
                             "color.border", "borderWidth", "meanAcc",
                             "meanSupp", "meanDecisionCoverage", "title", "popup")
   }

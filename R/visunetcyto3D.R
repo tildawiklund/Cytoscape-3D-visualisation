@@ -99,7 +99,7 @@
 #' @param format specifies the layout in the xy plane. Available layouts are "force-directed" and "circular".
 #' Default is "force-directed" and looks like the 2D networks.
 #' 
-#' @param axis Boolean that tells whether or not to show the z axis. Default is FALSE.
+#' @param axis Boolean that tells whether or not to show the z axis. Default is TRUE.
 #'
 #'@references
 #' See the \href{https://komorowskilab.github.io/VisuNet/}{documentation} for more details and examples.
@@ -200,12 +200,12 @@ visunetcyto3D = function(ruleSet, title="VisuNet_Networks", type ="RDF",
     filter_rules(rules, minAcc, minSupp, FiltrParam, value_slider)
   )
   RulesFiltr =  filtration_rules(rules, minAcc, FiltrParam, value_slider)
-  data = generate_object(decs, RulesFiltr, type, TopNodes, FiltrParam, NodeColorType, EdgeColor, EdgeWidth, CustObjectNodes, CustObjectEdges, NodeSize, Z = Z)
+  data = generate_object3D(decs, RulesFiltr, type, TopNodes, FiltrParam, NodeColorType, EdgeColor, EdgeWidth, CustObjectNodes, CustObjectEdges, NodeSize, Z = Z)
   if(addGO) {
     message("Adding Go Annotations")
     message("")
     suppressMessages({
-      data <- addGOannotations(data, GO_ontology)
+      data <- addGOannotations(data, GO_ontology, is3D = TRUE)
     })
   }
 
