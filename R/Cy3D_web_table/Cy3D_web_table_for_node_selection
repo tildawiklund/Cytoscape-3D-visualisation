@@ -1,0 +1,120 @@
+install.packages(c("shiny", "DT"))
+
+library(RCy3)
+library(shiny)
+library(DT)
+
+ui <- fluidPage(
+  titlePanel("Cy3D: information about marked nodes"),
+  
+  p("Table is updated when the set of marked nodes in cytoscape changes."),
+  
+  DTOutput("node_table"),
+  
+  verbatimTextOutput("status")
+)
+
+server <- function(input, output, session) {
+  
+  # Checks Cytoscape every 0,5 seconds,
+  # but only collects the table if the selected nodes have changed
+  selected_nodes <- reactivePoll(
+    intervalMillis = 500,
+    session = session,
+    
+    # Control function: identify current selection
+    checkFunc = function() {
+      
+      selected <- RCy3::getTableColumns(
+        table = "node",
+        columns = "selected"
+      )
+      
+      selected_ids <- rownames(selected)[
+        !is.na(selected$selected) & selected$selected == TRUE
+      ]
+      
+      # Create unique signature using ID of the marked nodes
+      paste(sort(selected_ids), collapse = ",")
+    },
+    
+    # When signature changes, collect node information
+    valueFunc = function() {
+      
+      nodes <- RCy3::getTableColumns(
+        table = "node"
+      )
+      
+      nodes$SUID <- rownames(nodes)
+      
+      if (!"selected" %in% colnames(nodes)) {
+        return(nodes[0, , drop = FALSE])
+      }
+      
+      nodes <- nodes[
+        !is.na(nodes$selected) & nodes$selected == TRUE,
+        ,
+        drop = FALSE
+      ]
+      
+      nodes
+    }
+  )
+  
+  output$node_table <- renderDT({
+    
+    nodes <- selected_nodes()
+    
+    if (is.null(nodes) || nrow(nodes) == 0) {
+      return(
+        datatable(
+          data.frame(Information = "No node marked."),
+          options = list(dom = "t")
+        )
+      )
+    }
+    
+    first_cols <- intersect(
+      c("SUID", "name", "selected"),
+      colnames(nodes)
+    )
+    
+    other_cols <- setdiff(
+      colnames(nodes),
+      first_cols
+    )
+    
+    nodes <- nodes[
+      ,
+      c(first_cols, other_cols),
+      drop = FALSE
+    ]
+    
+    datatable(
+      nodes,
+      rownames = FALSE,
+      filter = "top",
+      options = list(
+        pageLength = 10,
+        scrollX = TRUE,
+        autoWidth = TRUE
+      )
+    )
+  })
+  
+  output$status <- renderText({
+    
+    nodes <- selected_nodes()
+    
+    if (is.null(nodes) || nrow(nodes) == 0) {
+      return("No node marked.")
+    }
+    
+    paste(nrow(nodes), "marked node(s).")
+  })
+}
+
+shiny::runApp(
+  shinyApp(ui = ui, server = server),
+  launch.browser = TRUE
+)
